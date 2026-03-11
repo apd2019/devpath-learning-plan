@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTest Path – Automation Testing Learning Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1eb;
+    --surface: #ffffff;
+    --surface2: #edeae2;
+    --border: #d9d4c7;
+    --ink: #1a1814;
+    --muted: #8a8478;
+    --green: #1a7a4a;
+    --green-light: #e8f5ee;
+    --orange: #d4530a;
+    --orange-light: #fdf0e8;
+    --blue: #1a4480;
+    --blue-light: #e8eef8;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --yellow: #b8860b;
+    --yellow-light: #fdf8e1;
+    --font-head: 'Cabinet Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --shadow: 0 2px 12px rgba(26,24,20,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,24,20,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-mono); min-height: 100vh; }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+  * { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 60px;
+    background: var(--ink); color: #f4f1eb;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { font-family: var(--font-head); font-size: 1.1rem; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .logo-badge { background: var(--green); color: #fff; font-size: 0.6rem; padding: 3px 8px; border-radius: 3px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .nav-tabs { display: flex; }
+  .nav-tab {
+    padding: 0 18px; height: 60px; display: flex; align-items: center;
+    font-size: 0.72rem; font-family: var(--font-mono); cursor: pointer;
+    color: #9a9488; border-bottom: 3px solid transparent; transition: all 0.2s;
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .nav-tab:hover { color: #f4f1eb; }
+  .nav-tab.active { color: #f4f1eb; border-bottom-color: var(--green); }
+  .xp-pill { background: var(--green); color: #fff; padding: 5px 14px; border-radius: 2px; font-size: 0.72rem; font-weight: 500; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 40px; max-width: 1240px; margin: 0 auto; }
+  .page.active { display: block; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink); color: #f4f1eb; border-radius: 4px;
+    padding: 56px 52px; margin-bottom: 36px;
+    display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
+    overflow: hidden; position: relative;
+  }
+  .hero::after {
+    content: 'QA'; position: absolute; right: -20px; top: -30px;
+    font-family: var(--font-head); font-size: 14rem; font-weight: 900;
+    color: rgba(255,255,255,0.04); line-height: 1; pointer-events: none;
+    z-index: 0;
+  }
+  .hero-content { z-index: 1; }
+  .hero-eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 2px; color: var(--green); margin-bottom: 14px; font-weight: 500; }
+  .hero h1 { font-family: var(--font-head); font-size: 3rem; font-weight: 900; line-height: 1.05; margin-bottom: 16px; letter-spacing: -1px; }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero p { font-size: 0.82rem; color: #9a9488; line-height: 1.8; max-width: 480px; }
+  .hero-stats { display: flex; gap: 0; z-index: 1; }
+  .hero-stat {
+    padding: 20px 28px; border-left: 1px solid rgba(255,255,255,0.1); text-align: center; min-width: 100px;
+  }
+  .hero-stat:first-child { border-left: none; }
+  .hero-stat .n { font-family: var(--font-head); font-size: 2.2rem; font-weight: 900; line-height: 1; }
+  .hero-stat .l { font-size: 0.6rem; color: #9a9488; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* ── SECTION HEADER ── */
+  .sh { margin-bottom: 24px; }
+  .sh h2 { font-family: var(--font-head); font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .sh p { font-size: 0.78rem; color: var(--muted); }
+  .sh-line { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .sh-tag { background: var(--ink); color: #f4f1eb; font-size: 0.6rem; padding: 3px 8px; border-radius: 2px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── TECH GRID ── */
+  .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 36px; }
+  .tech-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px;
+    padding: 20px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow);
+  }
+  .tech-card:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .tc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .tc-icon { font-size: 1.4rem; }
+  .tc-pct { font-family: var(--font-head); font-size: 1.3rem; font-weight: 900; }
+  .tc-name { font-family: var(--font-head); font-size: 0.95rem; font-weight: 800; margin-bottom: 3px; }
+  .tc-sub { font-size: 0.68rem; color: var(--muted); margin-bottom: 14px; }
+  .bar-wrap { background: var(--surface2); border-radius: 0; height: 4px; }
+  .bar-fill { height: 4px; transition: width 0.5s ease; }
+  .tc-footer { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--muted); margin-top: 8px; }
+
+  /* ── CHECKLIST ── */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px;
+    padding: 14px 18px; cursor: pointer; transition: all 0.2s;
+  }
+  .check-item:hover { border-color: var(--ink); }
+  .check-item.done { background: var(--green-light); border-color: var(--green); }
+  .check-box {
+    width: 20px; height: 20px; min-width: 20px; border: 1.5px solid var(--border);
+    border-radius: 2px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; transition: all 0.2s; margin-top: 1px;
+  }
+  .check-item.done .check-box { background: var(--green); border-color: var(--green); color: #fff; }
+  .check-label { font-size: 0.82rem; line-height: 1.5; }
+  .check-item.done .check-label { text-decoration: line-through; color: var(--muted); }
+
+  /* ── SCHEDULE ── */
+  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 32px; }
+  .day-col { background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow); }
+  .day-header { padding: 10px; text-align: center; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); border-bottom: 1.5px solid var(--border); font-weight: 500; }
+  .day-header.today { background: var(--ink); color: #f4f1eb; }
+  .day-slots { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 110px; }
+  .slot { padding: 8px 10px; border-radius: 2px; font-size: 0.67rem; line-height: 1.5; border-left: 3px solid; }
+  .slot.learn { background: var(--blue-light); border-color: var(--blue); }
+  .slot.practice { background: var(--green-light); border-color: var(--green); }
+  .slot.mock { background: var(--red-light); border-color: var(--red); }
+  .slot.review { background: var(--yellow-light); border-color: var(--yellow); }
+  .slot-time { color: var(--muted); font-size: 0.6rem; }
+  .slot-title { font-weight: 500; color: var(--ink); margin-top: 1px; }
+
+  /* ── PHASES ── */
+  .phases { display: flex; flex-direction: column; gap: 10px; }
+  .phase-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px;
+    display: flex; gap: 0; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .phase-stripe { width: 6px; flex-shrink: 0; }
+  .phase-body { padding: 20px 24px; flex: 1; display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .phase-label { min-width: 140px; }
+  .phase-num { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .phase-title { font-family: var(--font-head); font-size: 1rem; font-weight: 800; }
+  .phase-weeks { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .phase-items { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .phase-item { font-size: 0.78rem; color: var(--muted); display: flex; gap: 8px; }
+  .phase-item::before { content: '→'; color: var(--ink); }
+
+  /* ── EXAMS ── */
+  .exam-list { display: flex; flex-direction: column; gap: 12px; }
+  .exam-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px;
+    padding: 22px 26px; display: flex; align-items: center; gap: 24px;
+    box-shadow: var(--shadow); transition: all 0.2s;
+  }
+  .exam-card:hover { border-color: var(--ink); box-shadow: var(--shadow-lg); }
+  .exam-icon { font-size: 2rem; }
+  .exam-info { flex: 1; }
+  .exam-title { font-family: var(--font-head); font-size: 1.05rem; font-weight: 800; margin-bottom: 6px; }
+  .exam-meta { font-size: 0.7rem; color: var(--muted); display: flex; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+  .exam-topics { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { padding: 3px 10px; border-radius: 2px; font-size: 0.63rem; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+  .diff-easy { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .diff-med { background: var(--yellow-light); border-color: var(--yellow); color: var(--yellow); }
+  .diff-hard { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .btn { padding: 10px 24px; border-radius: 2px; border: none; cursor: pointer; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; transition: all 0.2s; letter-spacing: 0.3px; white-space: nowrap; }
+  .btn-primary { background: var(--ink); color: #f4f1eb; }
+  .btn-primary:hover { background: #333; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: #155c38; }
+
+  /* ── QUIZ MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,24,20,0.7); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px; padding: 40px; max-width: 660px; width: 92%; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .modal-title { font-family: var(--font-head); font-size: 1.3rem; font-weight: 900; }
+  .close-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--muted); }
+  .q-track { font-size: 0.68rem; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .q-text { font-size: 0.95rem; line-height: 1.7; margin-bottom: 22px; font-family: var(--font-head); font-weight: 700; }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .option { padding: 14px 18px; border-radius: 2px; border: 1.5px solid var(--border); background: var(--bg); cursor: pointer; transition: all 0.15s; font-size: 0.82rem; line-height: 1.5; }
+  .option:hover { border-color: var(--ink); background: var(--surface2); }
+  .option.selected { border-color: var(--ink); background: var(--surface2); }
+  .option.correct { border-color: var(--green); background: var(--green-light); color: var(--green); }
+  .option.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+  .explanation { background: var(--green-light); border: 1.5px solid var(--green); padding: 14px 18px; border-radius: 2px; font-size: 0.8rem; line-height: 1.7; color: #1a5c38; margin-bottom: 18px; display: none; }
+  .explanation.show { display: block; }
+  .quiz-dots { display: flex; gap: 5px; margin-bottom: 22px; }
+  .q-dot { width: 28px; height: 5px; border-radius: 0; background: var(--border); transition: all 0.2s; }
+  .q-dot.done { background: var(--green); }
+  .q-dot.current { background: var(--ink); }
+  .score-display { text-align: center; padding: 44px 20px; }
+  .score-num { font-family: var(--font-head); font-size: 5rem; font-weight: 900; line-height: 1; }
+  .score-label { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+  /* ── PROBLEMS ── */
+  .problems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .problem-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px; padding: 22px; transition: all 0.2s; box-shadow: var(--shadow); }
+  .problem-card:hover { border-color: var(--ink); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .prob-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .prob-title { font-family: var(--font-head); font-size: 0.95rem; font-weight: 800; line-height: 1.3; flex: 1; margin-right: 10px; }
+  .prob-desc { font-size: 0.77rem; color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
+  .prob-tech { display: flex; gap: 6px; flex-wrap: wrap; }
+  .difficulty { padding: 3px 9px; border-radius: 2px; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── INTERVIEW ── */
+  .i-section { margin-bottom: 32px; }
+  .i-section-title { font-family: var(--font-head); font-size: 1rem; font-weight: 800; padding: 10px 16px; border-radius: 2px; margin-bottom: 12px; display: inline-flex; align-items: center; gap: 8px; }
+  .qa-list { display: flex; flex-direction: column; gap: 8px; }
+  .qa-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow); }
+  .qa-q { padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; font-weight: 500; transition: background 0.15s; gap: 12px; }
+  .qa-q:hover { background: var(--surface2); }
+  .qa-arrow { color: var(--muted); transition: transform 0.2s; font-size: 0.75rem; flex-shrink: 0; }
+  .qa-a { padding: 0 20px; max-height: 0; overflow: hidden; transition: all 0.3s ease; font-size: 0.8rem; line-height: 1.8; color: var(--muted); }
+  .qa-a.open { max-height: 500px; padding: 0 20px 16px; border-top: 1px solid var(--border); }
+  .qa-arrow.open { transform: rotate(180deg); }
+
+  /* ── STRATEGY ── */
+  .strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .s-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 4px; padding: 22px; box-shadow: var(--shadow); }
+  .s-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .s-title { font-family: var(--font-head); font-size: 0.9rem; font-weight: 800; margin-bottom: 8px; }
+  .s-text { font-size: 0.76rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── LEGEND ── */
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.7rem; color: var(--muted); }
+  .legend-dot { width: 12px; height: 4px; border-radius: 0; }
+
+  /* ── TOAST ── */
+  #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--ink); color: #f4f1eb; padding: 12px 20px; border-radius: 2px; font-size: 0.78rem; line-height: 1.5; animation: slideUp 0.3s ease; max-width: 300px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 16px; }
+    .nav-tab { padding: 0 10px; font-size: 0.62rem; }
+    .page { padding: 20px 16px; }
+    .hero { grid-template-columns: 1fr; padding: 32px 24px; }
+    .hero-stats { flex-wrap: wrap; }
+    .week-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">auto<span style="color:var(--green)">TEST</span> <span class="logo-badge">QA PATH</span></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('dashboard', this)">Dashboard</div>
+    <div class="nav-tab" onclick="showPage('schedule', this)">Schedule</div>
+    <div class="nav-tab" onclick="showPage('exams', this)">Mock Exams</div>
+    <div class="nav-tab" onclick="showPage('problems', this)">Lab Projects</div>
+    <div class="nav-tab" onclick="showPage('interview', this)">Interview</div>
+  </div>
+  <div class="xp-pill" id="xpBadge">⚡ 0 XP</div>
+</nav>
+<div id="toast-container"></div>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Automation Testing · Full Curriculum</div>
+      <h1>Master <em>QA</em><br>Automation</h1>
+      <p>From Selenium basics to CI/CD pipelines — track every skill, ace mock exams, and land your SDET role with structured daily practice.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="n" style="color:var(--green)" id="statStreak">0</div><div class="l">Streak</div></div>
+      <div class="hero-stat"><div class="n" id="statTopics">0</div><div class="l">Topics</div></div>
+      <div class="hero-stat"><div class="n" id="statExams">0</div><div class="l">Exams</div></div>
+      <div class="hero-stat"><div class="n" id="statScore">—</div><div class="l">Avg Score</div></div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-line"><span class="sh-tag">Skills</span><h2>Technology Tracks</h2></div><p>Click a card to manage individual topics</p></div>
+  <div class="tech-grid" id="techGrid"></div>
+
+  <div class="sh"><div class="sh-line"><span class="sh-tag">Today</span><h2>Daily Checklist</h2></div><p>Complete all 5 tasks to maintain your streak</p></div>
+  <div class="checklist" id="todayChecklist"></div>
+</div>
+
+<!-- ═══════════════ SCHEDULE ═══════════════ -->
+<div class="page" id="page-schedule">
+  <div class="sh"><div class="sh-line"><span class="sh-tag">Plan</span><h2>Weekly Schedule</h2></div><p>Structured 2-hour daily sessions across the full QA stack</p></div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Learn</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Practice</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Mock Exam</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Review</div>
+  </div>
+  <div class="week-grid" id="weekGrid"></div>
+  <div class="sh" style="margin-top:32px"><div class="sh-line"><span class="sh-tag">Roadmap</span><h2>16-Week Curriculum</h2></div></div>
+  <div class="phases" id="phases"></div>
+</div>
+
+<!-- ═══════════════ MOCK EXAMS ═══════════════ -->
+<div class="page" id="page-exams">
+  <div class="sh"><div class="sh-line"><span class="sh-tag">Exams</span><h2>Mock Exams</h2></div><p>Timed knowledge checks across every QA domain</p></div>
+  <div class="exam-list" id="examList"></div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="quizTitle">Mock Exam</div>
+      <button class="close-btn" onclick="closeQuiz()">✕</button>
+    </div>
+    <div class="quiz-dots" id="quizDots"></div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<!-- TOPIC MODAL -->
+<div class="modal-overlay" id="topicModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <div class="modal-title" id="topicModalTitle">Topics</div>
+      <button class="close-btn" onclick="closeTopicModal()">✕</button>
+    </div>
+    <p style="font-size:0.75rem;color:var(--muted);margin-bottom:18px;">Click to mark done or undo.</p>
+    <div class="checklist" id="topicList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ LAB PROJECTS ═══════════════ -->
+<div class="page" id="page-problems">
+  <div class="sh"><div class="sh-line"><span class="sh-tag">Projects</span><h2>Lab Projects</h2></div><p>Real-world automation challenges to build your portfolio</p></div>
+  <div class="problems-grid" id="problemsGrid"></div>
+</div>
+
+<!-- ═══════════════ INTERVIEW ═══════════════ -->
+<div class="page" id="page-interview">
+  <div class="sh"><div class="sh-line"><span class="sh-tag">Prep</span><h2>Interview Preparation</h2></div><p>Questions, answers, and winning strategies for SDET & QA roles</p></div>
+  <div id="interviewContent"></div>
+  <div class="sh" style="margin-top:36px"><div class="sh-line"><span class="sh-tag">Strategy</span><h2>Interview Strategies</h2></div></div>
+  <div class="strategy-grid" id="strategyGrid"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const TECHS = [
+  { id:'selenium', name:'Selenium WebDriver', icon:'🌐', color:'#1a7a4a',
+    topics:['WebDriver Setup','Locators (XPath, CSS)','Page Object Model','Wait Strategies','Handling Frames/Alerts','Browser Profiles','Screenshots & Logs','Cross-browser Testing'] },
+  { id:'playwright', name:'Playwright', icon:'🎭', color:'#2b4170',
+    topics:['Installation & Config','Page & Browser Context','Selectors & Actions','Auto-waiting','Network Interception','Visual Comparisons','Tracing & Debugging','Parallel Execution'] },
+  { id:'cypress', name:'Cypress', icon:'🌲', color:'#1b6b43',
+    topics:['Setup & Config','cy Commands','Fixtures & Aliases','Intercept & Stub','Custom Commands','Component Testing','CI Integration','Reporting'] },
+  { id:'api', name:'API Testing (REST)', icon:'🔌', color:'#d4530a',
+    topics:['REST Fundamentals','Postman Collections','Rest Assured (Java)','pytest + requests','Schema Validation','Auth Testing','Contract Testing','Performance Basics'] },
+  { id:'java', name:'Java for Automation', icon:'☕', color:'#b8860b',
+    topics:['OOP Basics','Collections & Streams','Exception Handling','TestNG Framework','Maven/Gradle','Design Patterns','Lambdas','File I/O'] },
+  { id:'python', name:'Python for QA', icon:'🐍', color:'#3776ab',
+    topics:['pytest Basics','Fixtures & Conftest','Parameterize','Mocking (unittest.mock)','BDD with Behave','Data-driven Tests','Reporting (Allure)','Virtual Envs'] },
+  { id:'cicd', name:'CI/CD & DevOps', icon:'⚙️', color:'#c0392b',
+    topics:['GitHub Actions','Jenkins Pipelines','Docker for Tests','Test Parallelism','Slack/Email Reports','Flaky Test Handling','Test Containers','AWS Device Farm'] },
+  { id:'perf', name:'Performance Testing', icon:'📊', color:'#6a1a7a',
+    topics:['JMeter Basics','Load vs Stress Tests','k6 Scripting','Gatling Scenarios','Metrics & Thresholds','DB Performance','Profiling','Reporting'] },
+];
+
+const SCHEDULE = [
+  { day:'Mon', slots:[
+    { time:'7–8am',  type:'learn',    title:'Selenium / Playwright Core' },
+    { time:'8–9pm',  type:'practice', title:'Write 10 UI test cases' },
+  ]},
+  { day:'Tue', slots:[
+    { time:'7–8am',  type:'learn',    title:'API Testing & Rest Assured' },
+    { time:'8–9pm',  type:'practice', title:'Postman + automation scripts' },
+  ]},
+  { day:'Wed', slots:[
+    { time:'7–8am',  type:'learn',    title:'Java/Python for Automation' },
+    { time:'8–9pm',  type:'mock',     title:'Framework Mock Exam' },
+  ]},
+  { day:'Thu', slots:[
+    { time:'7–8am',  type:'learn',    title:'CI/CD & Pipeline Setup' },
+    { time:'8–9pm',  type:'practice', title:'GitHub Actions workflow' },
+  ]},
+  { day:'Fri', slots:[
+    { time:'7–8am',  type:'learn',    title:'Performance Testing (JMeter)' },
+    { time:'8–9pm',  type:'practice', title:'Load test a sample API' },
+  ]},
+  { day:'Sat', slots:[
+    { time:'10am–12pm', type:'practice', title:'End-to-end framework project' },
+    { time:'2–3pm',  type:'mock',     title:'Full SDET Mock Exam' },
+  ]},
+  { day:'Sun', slots:[
+    { time:'10–11am', type:'review',  title:'Weekly notes & retrospective' },
+    { time:'11am–12', type:'review',  title:'Interview Q&A drill (10 Qs)' },
+  ]},
+];
+
+const PHASES = [
+  { num:1, weeks:'1–4', title:'Foundation', color:'var(--blue)',
+    items:['Selenium WebDriver + POM pattern','Java/Python OOP fundamentals','TestNG & pytest basics','Git & basic test reporting'] },
+  { num:2, weeks:'5–8', title:'Framework Building', color:'var(--green)',
+    items:['Page Object Model at scale','Playwright & Cypress deep dive','Data-driven & parameterized tests','Allure & ExtentReports integration'] },
+  { num:3, weeks:'9–12', title:'API & Integration', color:'var(--orange)',
+    items:['REST API testing with Postman & code','Contract testing with Pact','DB testing & data validation','Mock servers & service virtualization'] },
+  { num:4, weeks:'13–16', title:'SDET Ready', color:'var(--red)',
+    items:['Full CI/CD pipeline (GitHub Actions + Docker)','Performance testing (JMeter/k6)','5 mock SDET interviews per week','Open-source contribution & portfolio'] },
+];
+
+const EXAMS = [
+  {
+    id:'sel', title:'Selenium & WebDriver', icon:'🌐', time:'25 min', questions:8, difficulty:'Medium',
+    topics:['XPath','POM','Waits','Locators'],
+    qs:[
+      { q:'What is the Page Object Model (POM) design pattern?', opts:['A way to organise test data in spreadsheets','A pattern that separates page UI elements and actions from test logic','A Selenium plugin for screenshots','A method to run tests in parallel'], ans:1, exp:'POM creates a class for each web page, encapsulating locators and page actions. Tests call page methods instead of raw Selenium calls, making tests readable and easy to maintain.' },
+      { q:'What is the difference between findElement() and findElements()?', opts:['No difference','findElement() returns the first match; findElements() returns a List','findElements() throws if nothing found','findElement() is faster'], ans:1, exp:'findElement() returns the first matching WebElement and throws NoSuchElementException if not found. findElements() returns a (possibly empty) List<WebElement>, never throws.' },
+      { q:'Which wait strategy is generally recommended over Thread.sleep()?', opts:['ImplicitWait only','ExplicitWait with WebDriverWait','FluentWait only','No waits needed'], ans:1, exp:'ExplicitWait (WebDriverWait + ExpectedConditions) waits for a specific condition to be true before proceeding, making tests faster and more reliable than fixed Thread.sleep() pauses.' },
+      { q:'What does the CSS selector input[type="submit"] target?', opts:['All input elements','Input elements with name="submit"','Input elements whose type attribute equals "submit"','Submit buttons only by class'], ans:2, exp:'CSS attribute selectors target elements matching an attribute-value pair. input[type="submit"] matches <input type="submit">.' },
+      { q:'What is a StaleElementReferenceException?', opts:['Element not found in DOM','Element reference no longer points to a valid DOM node','Browser timed out','Network error'], ans:1, exp:'This exception occurs when the DOM is refreshed after finding an element. The element reference becomes "stale". Fix by re-finding the element after the DOM change.' },
+    ]
+  },
+  {
+    id:'api', title:'API Testing', icon:'🔌', time:'30 min', questions:8, difficulty:'Medium',
+    topics:['REST','Status Codes','Auth','Schema'],
+    qs:[
+      { q:'What HTTP status code indicates a resource was successfully created?', opts:['200 OK','201 Created','204 No Content','302 Found'], ans:1, exp:'201 Created is the correct response for POST requests that create a new resource. The response should also include a Location header pointing to the new resource.' },
+      { q:'What is the purpose of contract testing?', opts:['Test UI contracts (designs)','Verify that service A and service B agree on the API interface','Load test APIs','Test authentication'], ans:1, exp:'Contract testing (e.g. with Pact) ensures a consumer and provider agree on the API shape — request format, response schema — without needing both running simultaneously.' },
+      { q:'What does idempotent mean for HTTP methods?', opts:['Can only be called once','Calling multiple times produces the same result','Returns the same response for all users','Requires authentication'], ans:1, exp:'An idempotent operation produces the same server state no matter how many times it\'s called. GET, PUT, DELETE are idempotent. POST is not (each call may create a new resource).' },
+      { q:'What is the difference between authentication and authorisation?', opts:['They are the same thing','Authentication proves who you are; authorisation determines what you can do','Authorisation proves identity','Authentication sets permissions'], ans:1, exp:'Authentication = verifying identity ("who are you?") — e.g. username/password, JWT. Authorisation = verifying permissions ("what can you do?") — e.g. role-based access control.' },
+    ]
+  },
+  {
+    id:'framework', title:'Test Frameworks & CI', icon:'⚙️', time:'35 min', questions:8, difficulty:'Hard',
+    topics:['TestNG','pytest','CI/CD','Docker'],
+    qs:[
+      { q:'What is the purpose of @BeforeMethod in TestNG?', opts:['Runs once before all tests in a class','Runs before each test method in the class','Defines test priority','Sets up data providers'], ans:1, exp:'@BeforeMethod runs the annotated method before every @Test method in the class. Use it for per-test setup like creating a fresh WebDriver instance or resetting state.' },
+      { q:'What is a pytest fixture?', opts:['A static test data file','A function that provides reusable setup/teardown for tests','A test report template','A browser configuration'], ans:1, exp:'pytest fixtures are functions decorated with @pytest.fixture that provide a fixed baseline for tests. They handle setup, yield the resource, and handle teardown after the test completes.' },
+      { q:'Why containerise test environments with Docker?', opts:['Makes tests run slower','Ensures identical, isolated environments on any machine or CI server','Replaces the need for test frameworks','Docker is only for production'], ans:1, exp:'Docker containers package the test environment (browser drivers, dependencies, configs) so tests behave identically locally, on CI, and across team members — eliminating "works on my machine" issues.' },
+      { q:'What is a flaky test?', opts:['A test that always fails','A test that passes and fails non-deterministically without code changes','A test with no assertions','A slow test'], ans:1, exp:'Flaky tests intermittently pass or fail for reasons unrelated to the code under test — often due to timing issues, network instability, or shared state. They erode trust in the test suite.' },
+    ]
+  },
+  {
+    id:'perf', title:'Performance Testing', icon:'📊', time:'30 min', questions:6, difficulty:'Hard',
+    topics:['JMeter','Load Testing','Metrics','k6'],
+    qs:[
+      { q:'What is the difference between load testing and stress testing?', opts:['No difference','Load testing tests at expected peak load; stress testing pushes beyond limits to find breaking points','Stress testing is faster','Load testing uses real users'], ans:1, exp:'Load testing validates system behaviour at expected or peak traffic. Stress testing deliberately overloads the system to identify failure modes, recovery behaviour, and maximum capacity.' },
+      { q:'What does p99 latency mean?', opts:['Average response time','99% of requests completed faster than this threshold','The slowest request','99th fastest request'], ans:1, exp:'The 99th percentile (p99) latency means 99% of all requests were faster than this value. It captures the experience of the worst 1% of users and helps identify tail latency issues.' },
+      { q:'What is a think time in performance tests?', opts:['Time taken by server to respond','Simulated pause between user actions, mimicking real user behaviour','Time to run the test','CPU time'], ans:1, exp:'Think time simulates the realistic pause a user takes between actions (reading a page, filling a form). Without it, virtual users make unrealistically rapid requests, skewing results.' },
+    ]
+  },
+];
+
+const PROBLEMS = [
+  { title:'E2E Login Test Suite', diff:'easy', tech:['Playwright','TypeScript','Allure'], desc:'Build a complete login flow test suite with valid/invalid credentials, session persistence, and logout. Use POM and generate Allure reports.' },
+  { title:'API Test Framework', diff:'easy', tech:['pytest','requests','JSON Schema'], desc:'Create a reusable API testing framework for a public REST API. Include schema validation, auth tests, and a parameterised data-driven test layer.' },
+  { title:'Cross-Browser Test Matrix', diff:'med', tech:['Selenium Grid','Docker','TestNG'], desc:'Set up a Selenium Grid in Docker and run your test suite across Chrome, Firefox, and Edge simultaneously using TestNG parallel execution.' },
+  { title:'CI/CD QA Pipeline', diff:'med', tech:['GitHub Actions','Docker','Slack'], desc:'Build a GitHub Actions pipeline that runs your full test suite on every PR, generates reports, and sends Slack notifications on failure.' },
+  { title:'Visual Regression Suite', diff:'med', tech:['Playwright','Percy','CSS'], desc:'Implement visual regression testing for a web app. Capture baseline screenshots, detect regressions on changes, and integrate with your CI pipeline.' },
+  { title:'Contract Testing Service', diff:'hard', tech:['Pact','REST','Node.js'], desc:'Implement consumer-driven contract tests between a React frontend and a Node.js API. Publish contracts to a Pact Broker and run provider verification.' },
+  { title:'Performance Test Benchmark', diff:'hard', tech:['k6','InfluxDB','Grafana'], desc:'Write k6 performance scripts for a sample API, push metrics to InfluxDB, and build a Grafana dashboard. Define SLOs and verify they are met.' },
+  { title:'BDD Feature Test Suite', diff:'med', tech:['Cucumber','Java','Gherkin'], desc:'Convert a set of user stories into Gherkin feature files and implement step definitions in Java with Cucumber. Include tags, hooks, and reporting.' },
+  { title:'Mobile Web Automation', diff:'hard', tech:['Appium','Selenium','iOS/Android'], desc:'Set up Appium to automate mobile browser tests on iOS and Android simulators. Reuse your existing Selenium page objects with minimal changes.' },
+];
+
+const IQA = [
+  {
+    section:'Selenium & Web UI', color:'var(--green)', bg:'var(--green-light)',
+    items:[
+      { q:'How do you handle dynamic elements in Selenium?', a:'Use dynamic XPath expressions (contains(), starts-with()), wait strategies (WebDriverWait + ExpectedConditions), and avoid absolute XPaths. For tables or lists, use relative locators based on nearby stable elements.' },
+      { q:'What is your approach to handling test flakiness?', a:'First identify the root cause: async rendering → use explicit waits; shared state → isolate tests; network → use mocks. Fix at the root rather than adding retries. Track flaky tests in a dashboard and quarantine them until fixed.' },
+      { q:'Explain the difference between implicit and explicit waits.', a:'Implicit wait sets a global timeout for findElement — applied to every element lookup globally. Explicit wait waits for a specific condition (element visible, clickable, etc.) before proceeding. Mixing both can cause unpredictable wait times; prefer explicit waits.' },
+    ]
+  },
+  {
+    section:'API & Contract Testing', color:'var(--orange)', bg:'var(--orange-light)',
+    items:[
+      { q:'How would you design a test strategy for a microservices architecture?', a:'Use unit tests for business logic, contract tests (Pact) to verify service interfaces, component tests for individual services with mocked dependencies, and a small set of end-to-end smoke tests. Avoid heavy E2E suites that cross many services — they are fragile and slow.' },
+      { q:'What is idempotency and why does it matter in API testing?', a:'An idempotent API call produces the same server state regardless of how many times it is called. It matters for testing because retrying idempotent requests (GET, PUT, DELETE) should not corrupt data. Test that duplicate calls are handled gracefully.' },
+      { q:'How do you handle test data management in API testing?', a:'Strategies include: setup/teardown (create data before test, delete after), test data builders to generate realistic payloads, dedicated test environments with isolated databases, and using UUIDs to avoid collisions. Avoid sharing mutable test data between tests.' },
+    ]
+  },
+  {
+    section:'Frameworks & Architecture', color:'var(--blue)', bg:'var(--blue-light)',
+    items:[
+      { q:'How would you structure a large-scale automation framework from scratch?', a:'Use a layered architecture: base layer (driver setup, config, logging), page/API layer (page objects, API clients), test layer (test classes, test data), utilities (helpers, reporters). Use a dependency injection framework (Spring, Guice) for scalability. Version control everything including test data schemas.' },
+      { q:'What is the test pyramid and how does it guide automation strategy?', a:'The pyramid (coined by Mike Cohn) has unit tests at the base (many, fast, cheap), service/integration tests in the middle (fewer), and E2E UI tests at the top (fewest, slow, expensive). Follow this to maximise feedback speed and minimise maintenance cost.' },
+      { q:'How do you measure the quality and ROI of your automation suite?', a:'Track: test coverage (%), defect detection rate (% bugs caught before production), suite execution time, flaky test rate, and maintenance cost (time to update after app changes). Compare regression bugs found by automation vs. manual to quantify ROI.' },
+    ]
+  },
+  {
+    section:'CI/CD & DevOps', color:'var(--red)', bg:'var(--red-light)',
+    items:[
+      { q:'How do you integrate test automation into a CI/CD pipeline?', a:'Run fast unit/API tests on every commit (gate), UI smoke tests on PR merge to main, full regression on nightly builds. Use Docker to containerise environments, parallelise tests, fail fast on critical paths, and publish test reports as pipeline artifacts. Never block delivery with slow full suites.' },
+      { q:'How do you handle test environment management?', a:'Use infrastructure-as-code (Terraform, Docker Compose) to spin up identical environments on demand. Separate environments for dev, staging, performance. Use feature flags to test unreleased features in production safely. Automate environment teardown to control costs.' },
+    ]
+  },
+];
+
+const STRATEGIES = [
+  { icon:'🏗️', title:'Talk Test Architecture', text:'Interviewers love hearing about framework design decisions — why POM over procedural, why pytest fixtures, how you handle shared state. Always bring an architecture diagram in your head.' },
+  { icon:'📉', title:'Quantify Your Impact', text:'Say "I reduced regression time from 4 hours to 22 minutes by parallelising on Selenium Grid" not "I improved testing." Numbers make you memorable. Prepare 3 impact stories.' },
+  { icon:'🐛', title:'The Bug Story Formula', text:'For "tell me about a critical bug you found" — describe: the system, the symptom, your investigation method, root cause, and business impact. Show you think like a detective.' },
+  { icon:'🔺', title:'Test Pyramid Fluency', text:'Know the test pyramid cold. Explain why a heavy UI suite is an antipattern. Show you understand tradeoffs between coverage, speed, and maintainability.' },
+  { icon:'🤝', title:'Shift-Left Mindset', text:'Emphasise how you work with devs early — reviewing requirements, writing tests before code (TDD/BDD), pair programming on complex scenarios. SDETs are collaborators, not gatekeepers.' },
+  { icon:'💬', title:'Ask Smart Questions', text:'End every interview with: "How do you measure test quality here?", "What\'s the biggest pain point in your current test suite?", "How does QA integrate with the sprint?" — shows strategic thinking.' },
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let state = JSON.parse(localStorage.getItem('autotestpath') || 'null') || {
+  progress: {}, topicsDone: {}, checklist: {}, examsScore: {}, xp: 0, streak: 0, topics: 0
+};
+const TODAY = new Date().toISOString().split('T')[0];
+
+function save() { localStorage.setItem('autotestpath', JSON.stringify(state)); }
+
+function addXP(n) {
+  state.xp += n;
+  document.getElementById('xpBadge').textContent = `⚡ ${state.xp} XP`;
+}
+
+function showToast(msg) {
+  const d = document.createElement('div');
+  d.className = 'toast'; d.textContent = msg;
+  document.getElementById('toast-container').appendChild(d);
+  setTimeout(() => d.remove(), 3000);
+}
+
+// ════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+function renderDashboard() {
+  document.getElementById('xpBadge').textContent = `⚡ ${state.xp} XP`;
+  document.getElementById('statStreak').textContent = state.streak;
+  document.getElementById('statTopics').textContent = state.topics;
+  document.getElementById('statExams').textContent = Object.keys(state.examsScore).length;
+  const sc = Object.values(state.examsScore);
+  document.getElementById('statScore').textContent = sc.length ? Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)+'%' : '—';
+
+  document.getElementById('techGrid').innerHTML = TECHS.map(t => {
+    const done = state.progress[t.id] || 0;
+    const pct = Math.round(done / t.topics.length * 100);
+    const status = pct === 0 ? 'Not started' : pct < 50 ? 'In progress' : pct < 100 ? 'Almost done' : '✓ Complete';
+    return `<div class="tech-card" onclick="openTopicModal('${t.id}')">
+      <div class="tc-top">
+        <div class="tc-icon">${t.icon}</div>
+        <div class="tc-pct" style="color:${t.color}">${pct}%</div>
+      </div>
+      <div class="tc-name">${t.name}</div>
+      <div class="tc-sub">${done} of ${t.topics.length} topics complete</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${t.color}"></div></div>
+      <div class="tc-footer"><span>${status}</span><span>${t.topics.length - done} left</span></div>
+    </div>`;
+  }).join('');
+
+  const tasks = [
+    '⏰ 30-min focused study (no phone)',
+    '🔬 Write or review 5 automation test cases',
+    '📖 Read docs or article on QA tooling',
+    '💬 Practice 5 interview questions aloud',
+    '📝 Log today\'s learning in your journal',
+  ];
+  if (!state.checklist[TODAY]) state.checklist[TODAY] = new Array(tasks.length).fill(false);
+  document.getElementById('todayChecklist').innerHTML = tasks.map((t, i) => `
+    <div class="check-item ${state.checklist[TODAY][i] ? 'done' : ''}" onclick="toggleCheck(${i})">
+      <div class="check-box">${state.checklist[TODAY][i] ? '✓' : ''}</div>
+      <div class="check-label">${t}</div>
+    </div>`).join('');
+}
+
+function toggleCheck(i) {
+  if (!state.checklist[TODAY]) state.checklist[TODAY] = new Array(5).fill(false);
+  const was = state.checklist[TODAY][i];
+  state.checklist[TODAY][i] = !was;
+  if (!was) { addXP(10); state.topics++; state.streak = Math.min(state.streak + 1, 999); }
+  else { state.xp = Math.max(0, state.xp - 10); state.topics = Math.max(0, state.topics - 1); }
+  save(); renderDashboard();
+}
+
+// ════════════════════════════════════════════
+// TOPIC MODAL
+// ════════════════════════════════════════════
+let activeTechId = null;
+function openTopicModal(id) {
+  activeTechId = id;
+  const tech = TECHS.find(t => t.id === id);
+  if (!state.topicsDone[id]) state.topicsDone[id] = new Array(tech.topics.length).fill(false);
+  document.getElementById('topicModalTitle').textContent = `${tech.icon} ${tech.name}`;
+  document.getElementById('topicList').innerHTML = tech.topics.map((tp, i) => `
+    <div class="check-item ${state.topicsDone[id][i] ? 'done' : ''}" id="tp-${id}-${i}" onclick="toggleTopic('${id}', ${i})">
+      <div class="check-box">${state.topicsDone[id][i] ? '✓' : ''}</div>
+      <div class="check-label">${tp}</div>
+    </div>`).join('');
+  document.getElementById('topicModal').classList.add('open');
+}
+function closeTopicModal() { document.getElementById('topicModal').classList.remove('open'); }
+
+function toggleTopic(id, idx) {
+  const tech = TECHS.find(t => t.id === id);
+  if (!state.topicsDone[id]) state.topicsDone[id] = new Array(tech.topics.length).fill(false);
+  const was = state.topicsDone[id][idx];
+  state.topicsDone[id][idx] = !was;
+  state.progress[id] = state.topicsDone[id].filter(Boolean).length;
+  if (!was) { addXP(15); state.topics++; showToast('✅ Topic complete! +15 XP'); }
+  else { state.xp = Math.max(0, state.xp - 15); state.topics = Math.max(0, state.topics - 1); showToast('↩️ Topic unmarked'); }
+  save(); renderDashboard();
+  const el = document.getElementById(`tp-${id}-${idx}`);
+  if (el) { el.className = `check-item ${state.topicsDone[id][idx] ? 'done' : ''}`; el.querySelector('.check-box').textContent = state.topicsDone[id][idx] ? '✓' : ''; }
+}
+
+document.getElementById('topicModal').addEventListener('click', e => { if (e.target === document.getElementById('topicModal')) closeTopicModal(); });
+
+// ════════════════════════════════════════════
+// SCHEDULE
+// ════════════════════════════════════════════
+function renderSchedule() {
+  const todayIdx = new Date().getDay();
+  const dayMap = { Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6, Sun:0 };
+  document.getElementById('weekGrid').innerHTML = SCHEDULE.map(d => {
+    const isToday = dayMap[d.day] === todayIdx;
+    return `<div class="day-col">
+      <div class="day-header ${isToday ? 'today' : ''}">${d.day}${isToday ? ' ·now' : ''}</div>
+      <div class="day-slots">${d.slots.map(s => `
+        <div class="slot ${s.type}">
+          <div class="slot-time">${s.time}</div>
+          <div class="slot-title">${s.title}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  const colors = ['var(--blue)','var(--green)','var(--orange)','var(--red)'];
+  document.getElementById('phases').innerHTML = PHASES.map((p, i) => `
+    <div class="phase-card">
+      <div class="phase-stripe" style="background:${colors[i]}"></div>
+      <div class="phase-body">
+        <div class="phase-label">
+          <div class="phase-num">Phase ${p.num}</div>
+          <div class="phase-title">${p.title}</div>
+          <div class="phase-weeks">Weeks ${p.weeks}</div>
+        </div>
+        <div class="phase-items">${p.items.map(item => `<div class="phase-item">${item}</div>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+// EXAMS
+// ════════════════════════════════════════════
+function renderExams() {
+  document.getElementById('examList').innerHTML = EXAMS.map(e => {
+    const sc = state.examsScore[e.id];
+    const diffClass = {Medium:'diff-med', Hard:'diff-hard', Easy:'diff-easy'}[e.difficulty];
+    return `<div class="exam-card">
+      <div class="exam-icon">${e.icon}</div>
+      <div class="exam-info">
+        <div class="exam-title">${e.title}</div>
+        <div class="exam-meta">
+          <span>⏱ ${e.time}</span>
+          <span>📋 ${e.questions} questions</span>
+          <span class="${diffClass} tag">${e.difficulty}</span>
+          ${sc !== undefined ? `<span style="color:var(--green);font-weight:500">✓ Last score: ${sc}%</span>` : ''}
+        </div>
+        <div class="exam-topics">${e.topics.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz('${e.id}')">${sc !== undefined ? 'Retake' : 'Start Exam'}</button>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// QUIZ
+// ════════════════════════════════════════════
+let cExam = null, cQ = 0, cAnswered = [], cScores = [];
+
+function startQuiz(id) {
+  cExam = EXAMS.find(e => e.id === id);
+  cQ = 0; cAnswered = []; cScores = [];
+  document.getElementById('quizTitle').textContent = cExam.title;
+  document.getElementById('quizModal').classList.add('open');
+  renderQ();
+}
+
+function renderQ() {
+  const q = cExam.qs[cQ];
+  document.getElementById('quizDots').innerHTML = cExam.qs.map((_,i) =>
+    `<div class="q-dot ${i < cQ ? 'done' : i === cQ ? 'current' : ''}"></div>`).join('');
+  const isLast = cQ === cExam.qs.length - 1;
+  document.getElementById('quizBody').innerHTML = `
+    <div class="q-track">Question ${cQ+1} of ${cExam.qs.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${q.opts.map((o,i) => `<div class="option" id="opt${i}" onclick="pickOpt(${i})">${String.fromCharCode(65+i)}. ${o}</div>`).join('')}</div>
+    <div class="explanation" id="exp">${q.exp}</div>
+    <button class="btn btn-primary" id="nxtBtn" style="display:none;width:100%;margin-top:4px;" onclick="${isLast ? 'finishQuiz()' : 'nextQ()'}">
+      ${isLast ? 'See Results →' : 'Next →'}
+    </button>`;
+}
+
+function pickOpt(i) {
+  if (cAnswered[cQ] !== undefined) return;
+  cAnswered[cQ] = i;
+  const q = cExam.qs[cQ];
+  document.querySelectorAll('.option').forEach((el,idx) => {
+    if (idx === q.ans) el.classList.add('correct');
+    else if (idx === i && i !== q.ans) el.classList.add('wrong');
+  });
+  document.getElementById('exp').classList.add('show');
+  document.getElementById('nxtBtn').style.display = 'block';
+  cScores.push(i === q.ans ? 1 : 0);
+}
+function nextQ() { cQ++; renderQ(); }
+
+function finishQuiz() {
+  const pct = Math.round(cScores.reduce((a,b)=>a+b,0)/cExam.qs.length*100);
+  state.examsScore[cExam.id] = pct;
+  const xpGain = pct >= 80 ? 60 : pct >= 60 ? 35 : 15;
+  addXP(xpGain); save(); renderExams(); renderDashboard();
+  const col = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--yellow)' : 'var(--red)';
+  const msg = pct >= 80 ? '🎉 Outstanding! You\'re exam-ready.' : pct >= 60 ? '👍 Solid. Review the explanations.' : '📚 Keep practising — you\'ll get there.';
+  document.getElementById('quizBody').innerHTML = `
+    <div class="score-display">
+      <div class="score-num" style="color:${col}">${pct}%</div>
+      <div class="score-label">${cScores.filter(s=>s).length} / ${cExam.qs.length} correct</div>
+      <p style="margin-top:16px;font-size:0.82rem;color:var(--muted)">${msg}</p>
+      <p style="margin-top:6px;font-size:0.75rem;color:var(--green)">+${xpGain} XP earned</p>
+      <button class="btn btn-primary" style="margin-top:28px;" onclick="closeQuiz()">Done</button>
+    </div>`;
+}
+function closeQuiz() { document.getElementById('quizModal').classList.remove('open'); }
+document.getElementById('quizModal').addEventListener('click', e => { if (e.target === document.getElementById('quizModal')) closeQuiz(); });
+
+// ════════════════════════════════════════════
+// PROBLEMS
+// ════════════════════════════════════════════
+function renderProblems() {
+  document.getElementById('problemsGrid').innerHTML = PROBLEMS.map(p => {
+    const dc = {easy:'diff-easy',med:'diff-med',hard:'diff-hard'}[p.diff];
+    const dl = {easy:'Easy',med:'Medium',hard:'Hard'}[p.diff];
+    return `<div class="problem-card">
+      <div class="prob-header">
+        <div class="prob-title">${p.title}</div>
+        <span class="difficulty ${dc}">${dl}</span>
+      </div>
+      <div class="prob-desc">${p.desc}</div>
+      <div class="prob-tech">${p.tech.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// INTERVIEW
+// ════════════════════════════════════════════
+function renderInterview() {
+  document.getElementById('interviewContent').innerHTML = IQA.map(sec => `
+    <div class="i-section">
+      <div class="i-section-title" style="background:${sec.bg};color:${sec.color}">${sec.section}</div>
+      <div class="qa-list">${sec.items.map(item => `
+        <div class="qa-item">
+          <div class="qa-q" onclick="toggleQA(this)">
+            <span>${item.q}</span><span class="qa-arrow">▾</span>
+          </div>
+          <div class="qa-a">${item.a}</div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  document.getElementById('strategyGrid').innerHTML = STRATEGIES.map(s => `
+    <div class="s-card">
+      <div class="s-icon">${s.icon}</div>
+      <div class="s-title">${s.title}</div>
+      <div class="s-text">${s.text}</div>
+    </div>`).join('');
+}
+
+function toggleQA(el) {
+  el.nextElementSibling.classList.toggle('open');
+  el.querySelector('.qa-arrow').classList.toggle('open');
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+renderDashboard();
+renderSchedule();
+renderExams();
+renderProblems();
+renderInterview();
+</script>
+</body>
+</html>

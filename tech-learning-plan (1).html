@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Learning Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a40;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f9a825;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px; border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.95); position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo { font-family: var(--font-head); font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--accent); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 0.75rem;
+    font-family: var(--font-mono); border: 1px solid transparent; transition: all 0.2s;
+    color: var(--muted); letter-spacing: 0.5px;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .xp-badge {
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; color: var(--accent3);
+    font-weight: 500;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px;
+    margin-bottom: 32px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(108,99,255,0.2) 0%, transparent 70%);
+  }
+  .hero h1 { font-family: var(--font-head); font-size: 2.4rem; font-weight: 800; line-height: 1.1; margin-bottom: 12px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 0.9rem; max-width: 500px; line-height: 1.7; margin-bottom: 28px; }
+  .stats-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .stat-box {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 24px; min-width: 120px;
+  }
+  .stat-box .num { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; }
+  .stat-box .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* PROGRESS RINGS */
+  .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .tech-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .tech-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,99,255,0.15); }
+  .tech-card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .tech-icon { font-size: 1.6rem; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--surface2); border-radius: 10px; }
+  .tech-name { font-family: var(--font-head); font-size: 1rem; font-weight: 700; }
+  .tech-level { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
+  .streak-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 20px; font-size: 0.65rem; color: var(--accent4);
+  }
+
+  /* SCHEDULE */
+  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 32px; }
+  .day-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .day-header {
+    background: var(--surface2); padding: 10px; text-align: center;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .day-header.today { background: var(--accent); color: #fff; }
+  .day-slots { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+  .slot {
+    padding: 8px 10px; border-radius: 6px; font-size: 0.68rem; line-height: 1.5;
+    border-left: 3px solid transparent;
+  }
+  .slot.learn { background: rgba(108,99,255,0.12); border-color: var(--accent); }
+  .slot.practice { background: rgba(67,233,123,0.1); border-color: var(--accent3); }
+  .slot.mock { background: rgba(255,101,132,0.1); border-color: var(--accent2); }
+  .slot.review { background: rgba(249,168,37,0.1); border-color: var(--accent4); }
+  .slot-time { color: var(--muted); font-size: 0.6rem; }
+  .slot-title { font-weight: 500; color: var(--text); margin-top: 1px; }
+
+  /* MOCK EXAMS */
+  .exam-list { display: flex; flex-direction: column; gap: 16px; }
+  .exam-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 24px; display: flex; align-items: center; gap: 20px;
+  }
+  .exam-card:hover { border-color: var(--accent2); }
+  .exam-info { flex: 1; }
+  .exam-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .exam-meta { font-size: 0.72rem; color: var(--muted); display: flex; gap: 16px; margin-bottom: 10px; }
+  .exam-meta span { display: flex; align-items: center; gap: 4px; }
+  .exam-topics { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    padding: 2px 10px; border-radius: 20px; font-size: 0.65rem;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .btn {
+    padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #7c74ff; transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* QUIZ MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 36px; max-width: 640px; width: 90%; max-height: 85vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .modal-title { font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; }
+  .close-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.3rem; }
+  .question-num { font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .question-text { font-size: 1rem; line-height: 1.7; margin-bottom: 24px; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .option {
+    padding: 14px 18px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); cursor: pointer; transition: all 0.2s; font-size: 0.85rem; line-height: 1.5;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(108,99,255,0.08); }
+  .option.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); }
+  .option.correct { border-color: var(--accent3); background: rgba(67,233,123,0.12); color: var(--accent3); }
+  .option.wrong { border-color: var(--accent2); background: rgba(255,101,132,0.12); color: var(--accent2); }
+  .explanation {
+    background: var(--surface2); border-left: 3px solid var(--accent3);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; font-size: 0.83rem;
+    line-height: 1.7; color: var(--muted); margin-bottom: 20px; display: none;
+  }
+  .explanation.show { display: block; }
+  .quiz-progress { display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
+  .q-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border); transition: all 0.2s;
+  }
+  .q-dot.done { background: var(--accent3); border-color: var(--accent3); }
+  .q-dot.current { background: var(--accent); border-color: var(--accent); }
+
+  /* REAL WORLD PROBLEMS */
+  .problems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .problem-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+    transition: all 0.2s;
+  }
+  .problem-card:hover { border-color: var(--accent3); transform: translateY(-2px); }
+  .problem-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .problem-title { font-family: var(--font-head); font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+  .difficulty { padding: 3px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 500; }
+  .diff-easy { background: rgba(67,233,123,0.15); color: var(--accent3); }
+  .diff-med { background: rgba(249,168,37,0.15); color: var(--accent4); }
+  .diff-hard { background: rgba(255,101,132,0.15); color: var(--accent2); }
+  .problem-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
+  .problem-tech { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* INTERVIEW */
+  .interview-section { margin-bottom: 36px; }
+  .section-title {
+    font-family: var(--font-head); font-size: 1.1rem; font-weight: 800;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .qa-list { display: flex; flex-direction: column; gap: 12px; }
+  .qa-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .qa-question {
+    padding: 16px 20px; cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; font-size: 0.85rem; font-weight: 500; transition: background 0.2s;
+  }
+  .qa-question:hover { background: var(--surface2); }
+  .qa-arrow { color: var(--muted); transition: transform 0.2s; font-size: 0.8rem; }
+  .qa-answer {
+    padding: 0 20px; max-height: 0; overflow: hidden; transition: all 0.3s ease;
+    font-size: 0.82rem; line-height: 1.8; color: var(--muted);
+  }
+  .qa-answer.open { max-height: 400px; padding: 0 20px 16px; }
+  .qa-arrow.open { transform: rotate(180deg); }
+
+  /* STRATEGY */
+  .strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+  .strategy-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+  }
+  .strategy-card .s-icon { font-size: 1.8rem; margin-bottom: 12px; }
+  .strategy-card .s-title { font-family: var(--font-head); font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+  .strategy-card .s-text { font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .check-item:hover { border-color: var(--accent); }
+  .check-item.done { opacity: 0.5; }
+  .check-box {
+    width: 18px; height: 18px; min-width: 18px; border-radius: 4px; border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s; margin-top: 1px;
+  }
+  .check-item.done .check-box { background: var(--accent3); border-color: var(--accent3); }
+  .check-label { font-size: 0.83rem; line-height: 1.5; }
+  .check-item.done .check-label { text-decoration: line-through; color: var(--muted); }
+
+  /* SCORE */
+  .score-display {
+    text-align: center; padding: 40px 20px;
+  }
+  .score-num { font-family: var(--font-head); font-size: 4rem; font-weight: 800; }
+  .score-sub { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+
+  /* MISC */
+  .section-head { margin-bottom: 24px; }
+  .section-head h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+  .section-head p { color: var(--muted); font-size: 0.82rem; }
+  .chip {
+    display: inline-flex; align-items: center; padding: 3px 10px;
+    border-radius: 20px; font-size: 0.65rem; border: 1px solid;
+  }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 16px; }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 6px 10px; font-size: 0.68rem; }
+    .page { padding: 20px 16px; }
+    .hero { padding: 28px 20px; }
+    .hero h1 { font-size: 1.7rem; }
+    .week-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-row { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">dev<span>PATH</span></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('dashboard')">Dashboard</div>
+    <div class="nav-tab" onclick="showPage('schedule')">Schedule</div>
+    <div class="nav-tab" onclick="showPage('exams')">Mock Exams</div>
+    <div class="nav-tab" onclick="showPage('problems')">Problems</div>
+    <div class="nav-tab" onclick="showPage('interview')">Interview</div>
+  </div>
+  <div class="xp-badge" id="xpBadge">⚡ 0 XP</div>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <h1>Your <em>Tech</em><br>Learning Journey</h1>
+    <p>Track daily progress, practice real-world problems, ace mock exams, and prepare for interviews — all in one place.</p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="num" style="color:var(--accent)" id="statDays">0</div>
+        <div class="lbl">Day Streak</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" style="color:var(--accent3)" id="statTopics">0</div>
+        <div class="lbl">Topics Done</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" style="color:var(--accent2)" id="statExams">0</div>
+        <div class="lbl">Exams Taken</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" style="color:var(--accent4)" id="statScore">—</div>
+        <div class="lbl">Avg Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Technologies</h2><p>Click a card to mark progress</p></div>
+  <div class="tech-grid" id="techGrid"></div>
+
+  <div class="section-head"><h2>Today's Checklist</h2><p>Complete these tasks to maintain your streak</p></div>
+  <div class="checklist" id="todayChecklist"></div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="page" id="page-schedule">
+  <div class="section-head">
+    <h2>Weekly Schedule</h2>
+    <p>Your structured learning plan — 2 hours/day across all core technologies</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Learn</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div> Practice</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div> Mock Exam</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent4)"></div> Review</div>
+  </div>
+  <div class="week-grid" id="weekGrid"></div>
+
+  <div class="section-head" style="margin-top:32px"><h2>12-Week Curriculum</h2><p>Progressive learning phases</p></div>
+  <div id="curriculumPhases"></div>
+</div>
+
+<!-- MOCK EXAMS -->
+<div class="page" id="page-exams">
+  <div class="section-head">
+    <h2>Mock Exams</h2>
+    <p>Test your knowledge with timed, real-world style questions</p>
+  </div>
+  <div class="exam-list" id="examList"></div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="quizTitle">Mock Exam</div>
+      <button class="close-btn" onclick="closeQuiz()">✕</button>
+    </div>
+    <div class="quiz-progress" id="quizDots"></div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<!-- REAL WORLD PROBLEMS -->
+<div class="page" id="page-problems">
+  <div class="section-head">
+    <h2>Real-World Problems</h2>
+    <p>Hands-on projects and challenges to build portfolio-worthy experience</p>
+  </div>
+  <div class="problems-grid" id="problemsGrid"></div>
+</div>
+
+<!-- INTERVIEW -->
+<div class="page" id="page-interview">
+  <div class="section-head">
+    <h2>Interview Prep</h2>
+    <p>Questions, answers, and strategies to land your next role</p>
+  </div>
+  <div id="interviewContent"></div>
+
+  <div class="section-head" style="margin-top:36px"><h2>Interview Strategies</h2></div>
+  <div class="strategy-grid" id="strategyGrid"></div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────
+const TECHS = [
+  { id:'js',  name:'JavaScript', icon:'🟨', color:'#f7df1e', topics:['Variables & Types','Functions & Closures','Async/Await','Promises','Event Loop','ES6+ Features','DOM APIs','Error Handling'] },
+  { id:'ts',  name:'TypeScript', icon:'🔷', color:'#3178c6', topics:['Types & Interfaces','Generics','Enums','Decorators','Type Guards','Utility Types'] },
+  { id:'react', name:'React / Next.js', icon:'⚛️', color:'#61dafb', topics:['JSX & Components','Hooks','State Management','Routing','SSR/SSG','API Routes','Suspense'] },
+  { id:'py',  name:'Python',     icon:'🐍', color:'#3776ab', topics:['Data Structures','OOP','Decorators','Generators','asyncio','Type Hints','Testing'] },
+  { id:'sql', name:'SQL / DB',   icon:'🗄️', color:'#336791', topics:['SELECT & JOIN','Indexes','Transactions','Stored Procs','Normalization','NoSQL','Query Optimization'] },
+  { id:'devops', name:'DevOps',  icon:'🐳', color:'#0db7ed', topics:['Docker','Kubernetes','CI/CD','Nginx','Monitoring','Git Workflows','Infrastructure'] },
+  { id:'aws', name:'AWS / Cloud',icon:'☁️', color:'#ff9900', topics:['EC2 & S3','Lambda','RDS','IAM','VPC','CloudFormation','Cost Optimization'] },
+  { id:'sys', name:'System Design', icon:'🏗️', color:'#6c63ff', topics:['Scalability','Load Balancing','Caching','Message Queues','Microservices','CAP Theorem','DB Sharding'] },
+];
+
+const SCHEDULE = [
+  { day:'Mon', label:'Monday', slots:[
+    { time:'7–8am',   type:'learn',    title:'JavaScript Fundamentals' },
+    { time:'8–9pm',   type:'practice', title:'LeetCode: Arrays' },
+  ]},
+  { day:'Tue', label:'Tuesday', slots:[
+    { time:'7–8am',   type:'learn',    title:'TypeScript Deep Dive' },
+    { time:'8–9pm',   type:'practice', title:'Build TS REST API' },
+  ]},
+  { day:'Wed', label:'Wednesday', slots:[
+    { time:'7–8am',   type:'learn',    title:'React Hooks & Patterns' },
+    { time:'8–9pm',   type:'mock',     title:'Frontend Mock Exam' },
+  ]},
+  { day:'Thu', label:'Thursday', slots:[
+    { time:'7–8am',   type:'learn',    title:'Python & Algorithms' },
+    { time:'8–9pm',   type:'practice', title:'LeetCode: Trees/Graphs' },
+  ]},
+  { day:'Fri', label:'Friday', slots:[
+    { time:'7–8am',   type:'learn',    title:'SQL + System Design' },
+    { time:'8–9pm',   type:'practice', title:'DB Schema Design' },
+  ]},
+  { day:'Sat', label:'Saturday', slots:[
+    { time:'10am–12pm', type:'practice', title:'Full-Stack Project' },
+    { time:'2–3pm',   type:'mock',     title:'System Design Mock' },
+  ]},
+  { day:'Sun', label:'Sunday', slots:[
+    { time:'10–11am', type:'review',   title:'Weekly Review & Notes' },
+    { time:'11am–12pm', type:'review', title:'Interview Q&A Practice' },
+  ]},
+];
+
+const PHASES = [
+  { num:1, weeks:'1–3', title:'Foundations', color:'var(--accent)', items:['JS/TS basics, async patterns','Python data structures & OOP','SQL fundamentals & joins','Git workflow mastery'] },
+  { num:2, weeks:'4–6', title:'Building', color:'var(--accent3)', items:['React + Next.js full-stack app','REST & GraphQL APIs','Docker containerization','Unit & integration testing'] },
+  { num:3, weeks:'7–9', title:'Scale & Cloud', color:'var(--accent2)', items:['AWS EC2, S3, Lambda, RDS','Kubernetes deployments','CI/CD pipelines (GitHub Actions)','Monitoring & observability'] },
+  { num:4, weeks:'10–12', title:'Interview Ready', color:'var(--accent4)', items:['System design deep dives','5 mock interviews per week','Portfolio project polish','LeetCode medium/hard grind'] },
+];
+
+const EXAMS = [
+  {
+    id:'js-exam', title:'JavaScript Mastery', time:'30 min', questions:10, difficulty:'Medium',
+    topics:['Closures','Async','Prototypes','Event Loop'],
+    qs:[
+      { q:'What is the output of: console.log(typeof null)?', opts:['null','undefined','object','string'], ans:2, exp:'typeof null returns "object" — a well-known JS quirk from legacy code. null is not actually an object.' },
+      { q:'Which method creates a shallow copy of an array?', opts:['array.slice()','array.splice()','array.concat()','Both A and C'], ans:3, exp:'Both slice() with no args and concat() with empty array create shallow copies. splice() modifies in place.' },
+      { q:'What does the "use strict" directive do?', opts:['Enables ES6 features','Makes JS run faster','Enforces stricter parsing and error handling','Compresses code'], ans:2, exp:'"use strict" prevents certain actions and throws errors for "bad syntax", like using undeclared variables.' },
+      { q:'What is a closure in JavaScript?', opts:['A function with no parameters','A function that remembers its outer scope','A sealed object','A recursive function'], ans:1, exp:'A closure is when a function retains access to variables from its outer lexical scope even after the outer function has returned.' },
+      { q:'What is the event loop responsible for?', opts:['Handling DOM events only','Managing memory allocation','Processing async callbacks from the queue','Compiling JavaScript'], ans:2, exp:'The event loop checks the call stack, and when empty, pushes callbacks from the task queue onto the stack.' },
+    ]
+  },
+  {
+    id:'react-exam', title:'React & Hooks', time:'25 min', questions:8, difficulty:'Medium',
+    topics:['useState','useEffect','Context','Memoization'],
+    qs:[
+      { q:'When does useEffect run by default?', opts:['Only on mount','Only on unmount','After every render','Only when deps change'], ans:2, exp:'With no dependency array, useEffect runs after every render including the initial one.' },
+      { q:'What problem does useCallback solve?', opts:['State updates','Prevents function recreation on re-renders','Fetches data','Manages refs'], ans:1, exp:'useCallback memoizes a function reference so it is not recreated on every render, useful when passing callbacks to child components.' },
+      { q:'What triggers a re-render in React?', opts:['State change only','Props change only','State or Props change','Any function call'], ans:2, exp:'React re-renders a component when its state or props change (or when its parent re-renders by default).' },
+      { q:'What is React.memo used for?', opts:['Memoizing expensive calculations','Preventing re-renders when props unchanged','Caching API responses','Managing global state'], ans:1, exp:'React.memo wraps a component and prevents re-rendering if props have not shallowly changed.' },
+    ]
+  },
+  {
+    id:'sql-exam', title:'SQL & Databases', time:'35 min', questions:10, difficulty:'Hard',
+    topics:['JOINs','Indexes','Transactions','Optimization'],
+    qs:[
+      { q:'What is an index in a database?', opts:['A backup copy','A data structure that speeds up queries','A constraint','A stored procedure'], ans:1, exp:'An index is a separate data structure (like a B-tree) that stores a subset of columns and pointers to rows, enabling faster lookups.' },
+      { q:'What is the difference between DELETE and TRUNCATE?', opts:['No difference','TRUNCATE is faster and cannot be rolled back','DELETE is faster','TRUNCATE fires triggers'], ans:1, exp:'TRUNCATE removes all rows quickly without logging individual row deletions and typically cannot be rolled back. DELETE is transactional and slower.' },
+      { q:'What does ACID stand for?', opts:['Atomic, Consistent, Isolated, Durable','Abstract, Compile, Inherit, Deploy','Async, Cache, Index, Delete','None of these'], ans:0, exp:'ACID ensures database transactions are reliable: Atomicity, Consistency, Isolation, Durability.' },
+    ]
+  },
+  {
+    id:'sys-exam', title:'System Design', time:'40 min', questions:8, difficulty:'Hard',
+    topics:['Scalability','Caching','Load Balancing','CAP Theorem'],
+    qs:[
+      { q:'What does the CAP theorem state?', opts:['All three properties can always be achieved','A distributed system can only guarantee 2 of 3: Consistency, Availability, Partition Tolerance','CAP is only relevant to SQL databases','Caching, API, Performance tradeoffs'], ans:1, exp:'CAP theorem proves distributed systems must sacrifice one of: Consistency, Availability, or Partition Tolerance when a network partition occurs.' },
+      { q:'What is the purpose of a CDN?', opts:['Store database backups','Serve static assets from geographically closer servers','Handle authentication','Manage microservices'], ans:1, exp:'CDNs cache and serve content from edge nodes close to users, reducing latency for static assets like JS, CSS, images.' },
+      { q:'Which caching strategy writes to cache and DB simultaneously?', opts:['Cache-aside','Write-through','Write-back','Read-through'], ans:1, exp:'Write-through keeps cache and DB in sync by writing to both on every update. More consistent but adds write latency.' },
+    ]
+  },
+];
+
+const PROBLEMS = [
+  { title:'URL Shortener Service', diff:'easy', tech:['Node.js','Redis','SQL'], desc:'Build a URL shortener like bit.ly. Handle redirects, analytics tracking, and expiration. Design the schema and API endpoints.' },
+  { title:'Real-Time Chat App', diff:'med', tech:['React','WebSockets','Node.js'], desc:'Build a chat application with rooms, typing indicators, and message history. Focus on WebSocket management and state sync.' },
+  { title:'E-Commerce Cart API', diff:'med', tech:['Python','FastAPI','PostgreSQL'], desc:'Design and build a RESTful cart service with inventory management, discount codes, and payment flow stubs.' },
+  { title:'CI/CD Pipeline', diff:'med', tech:['Docker','GitHub Actions','AWS'], desc:'Create a complete CI/CD pipeline that builds, tests, and deploys a containerized app to AWS ECS on every push to main.' },
+  { title:'Rate Limiter Middleware', diff:'hard', tech:['Node.js','Redis','Algorithms'], desc:'Implement token bucket and sliding window rate limiters. Handle distributed scenarios across multiple server instances.' },
+  { title:'Database Query Optimizer', diff:'hard', tech:['SQL','PostgreSQL','Indexes'], desc:'Take a slow database with N+1 queries and optimize it using indexes, query restructuring, and connection pooling.' },
+  { title:'Distributed Task Queue', diff:'hard', tech:['Python','Redis','Docker'], desc:'Build a job queue system like Celery from scratch. Implement workers, retries, dead letter queues, and monitoring.' },
+  { title:'Auth Service with JWT/OAuth', diff:'med', tech:['Node.js','JWT','OAuth2'], desc:'Build a complete authentication service supporting email/pass, Google OAuth, refresh tokens, and role-based access.' },
+  { title:'Kubernetes Microservices', diff:'hard', tech:['Kubernetes','Docker','Helm'], desc:'Deploy a 3-service app (frontend, API, DB) on Kubernetes with autoscaling, health checks, and ingress routing.' },
+];
+
+const IQA = [
+  {
+    section:'JavaScript / TypeScript', color:'var(--accent)',
+    items:[
+      { q:'Explain event delegation and when to use it.', a:'Event delegation attaches a single listener to a parent element instead of many listeners to children. It uses event bubbling — when a child is clicked, the event bubbles up to the parent. Use it for dynamic lists where children are added/removed at runtime. More memory-efficient than adding per-element listeners.' },
+      { q:'What is the difference between == and === in JavaScript?', a:'== uses type coercion before comparison (0 == "0" is true), while === checks both value and type without coercion (0 === "0" is false). Always prefer === to avoid subtle bugs from unexpected coercion.' },
+      { q:'How does async/await work under the hood?', a:'async functions return a Promise. await pauses execution of the async function (not the thread) until the Promise resolves, then resumes with the resolved value. The event loop continues running other code while the Promise is pending.' },
+      { q:'What are TypeScript generics and why use them?', a:'Generics allow you to write reusable, type-safe functions and classes that work with multiple types. e.g., function identity<T>(arg: T): T ensures the return type matches input type, catching errors at compile time.' },
+    ]
+  },
+  {
+    section:'React / Frontend', color:'var(--accent3)',
+    items:[
+      { q:'How does React\'s reconciliation algorithm work?', a:'React\'s diffing algorithm compares the previous and new virtual DOM trees. It assumes components of the same type produce similar trees, and uses "keys" to identify list items. When types differ, the old tree is torn down. This makes updates efficient (O(n) instead of O(n³)).' },
+      { q:'When would you use useReducer over useState?', a:'Use useReducer when state logic is complex (multiple sub-values), when next state depends on the previous one in non-trivial ways, or when multiple state transitions share logic. It also makes state changes more testable and predictable.' },
+      { q:'What are React Server Components?', a:'RSCs run on the server and never ship their JS to the browser, reducing bundle size. They can directly access databases/files. They cannot use browser APIs, state, or effects. They\'re ideal for data-fetching components that don\'t need interactivity.' },
+    ]
+  },
+  {
+    section:'System Design', color:'var(--accent2)',
+    items:[
+      { q:'How would you design a notification system for 10M users?', a:'Use a message queue (Kafka/SQS) to decouple producers from consumers. Fan-out notifications to per-user queues. Use push for mobile (APNs/FCM), email for email. Store notification state in DB with Redis cache. Scale consumers horizontally. Implement retry logic with exponential backoff.' },
+      { q:'Explain database sharding and when to use it.', a:'Sharding splits a database horizontally across multiple nodes by a shard key (e.g., user_id % num_shards). Use it when a single DB cannot handle the read/write load or storage. Trade-offs: cross-shard queries become hard, rebalancing is complex. Consider vertical scaling, read replicas, and caching first.' },
+      { q:'How does consistent hashing work?', a:'Consistent hashing maps both nodes and keys onto a virtual ring. A key is assigned to the next node clockwise on the ring. When a node is added/removed, only adjacent keys need remapping (vs all keys in modular hashing). Used in distributed caches (Redis cluster, Cassandra) for even distribution.' },
+    ]
+  },
+  {
+    section:'DevOps / Cloud', color:'var(--accent4)',
+    items:[
+      { q:'Explain the difference between Docker and Kubernetes.', a:'Docker packages an app and its dependencies into a portable container. Kubernetes orchestrates many containers across a cluster — handling scheduling, scaling, self-healing, networking, and rolling updates. Docker is the "what to run"; Kubernetes is "where, how many, and how to run it."' },
+      { q:'What is Infrastructure as Code and why does it matter?', a:'IaC defines infrastructure (servers, networks, databases) in code files (Terraform, CloudFormation). Benefits: reproducibility (no snowflake servers), version control, peer review, automated provisioning, disaster recovery. Makes infra changes auditable and reversible.' },
+    ]
+  },
+];
+
+const STRATEGIES = [
+  { icon:'🗣️', title:'The STAR Method', text:'Structure behavioral answers: Situation (context), Task (your role), Action (what you did), Result (measurable outcome). Practice this for every "tell me about a time…" question.' },
+  { icon:'🧩', title:'Think Aloud Always', text:'For coding and design interviews, narrate your thought process. Interviewers care more about how you think than whether you get the perfect answer. Silence is your enemy.' },
+  { icon:'📐', title:'System Design Framework', text:'For design questions: clarify requirements → estimate scale → define APIs → design data model → sketch architecture → identify bottlenecks → iterate. Never jump straight to solutions.' },
+  { icon:'⏱️', title:'Coding Interview Flow', text:'1) Clarify & examples (2 min) → 2) Brute force (1 min) → 3) Optimize approach (5 min) → 4) Code (15 min) → 5) Test with examples (5 min). Always test edge cases.' },
+  { icon:'🔄', title:'Ask Clarifying Questions', text:'Great engineers don\'t assume. Ask: "What scale are we designing for?", "What\'s the priority, speed or accuracy?", "Should I optimize for read or write?" This impresses interviewers.' },
+  { icon:'💪', title:'Negotiate Confidently', text:'Research market rates (Levels.fyi, Glassdoor). Always let them give a number first. Counter with data, not emotion. Consider total comp (equity, bonus, benefits). It\'s expected — silence = acceptance.' },
+];
+
+// ─── STATE ────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('devpath') || 'null') || {
+  progress: {},   // techId → completed topic count
+  checklist: {},  // date → [bool, bool, ...]
+  examsScore: {}, // examId → score%
+  xp: 0,
+  streak: 0,
+  topics: 0,
+};
+const TODAY = new Date().toISOString().split('T')[0];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function save() { localStorage.setItem('devpath', JSON.stringify(state)); }
+
+// ─── XP ───────────────────────────────────────────────────────
+function addXP(n) {
+  state.xp += n;
+  document.getElementById('xpBadge').textContent = `⚡ ${state.xp} XP`;
+  save();
+}
+
+// ─── NAV ──────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── RENDER DASHBOARD ─────────────────────────────────────────
+function renderDashboard() {
+  // Stats
+  document.getElementById('xpBadge').textContent = `⚡ ${state.xp} XP`;
+  document.getElementById('statDays').textContent = state.streak;
+  document.getElementById('statTopics').textContent = state.topics;
+  document.getElementById('statExams').textContent = Object.keys(state.examsScore).length;
+  const scores = Object.values(state.examsScore);
+  document.getElementById('statScore').textContent = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%' : '—';
+
+  // Tech cards
+  const grid = document.getElementById('techGrid');
+  grid.innerHTML = TECHS.map(t => {
+    const done = state.progress[t.id] || 0;
+    const pct = Math.round(done / t.topics.length * 100);
+    const colors = {js:'#f7df1e',ts:'#3178c6',react:'#61dafb',py:'#3776ab',sql:'#336791',devops:'#0db7ed',aws:'#ff9900',sys:'#6c63ff'};
+    return `<div class="tech-card" onclick="toggleTechModal('${t.id}')">
+      <div class="streak-badge">${pct}%</div>
+      <div class="tech-card-top">
+        <div class="tech-icon">${t.icon}</div>
+        <div><div class="tech-name">${t.name}</div><div class="tech-level">${done}/${t.topics.length} topics</div></div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%;background:${colors[t.id]||'var(--accent)'}"></div></div>
+      <div class="progress-label"><span>${pct === 0 ? 'Not started' : pct < 50 ? 'In progress' : pct < 100 ? 'Almost there' : '✓ Complete'}</span><span>${done} done</span></div>
+    </div>`;
+  }).join('');
+
+  // Checklist
+  const tasks = ['⏰ 30 min focused study session','💻 Solve 1 coding problem','📖 Review yesterday\'s notes','🔁 Practice 5 interview questions','📝 Update learning journal'];
+  if (!state.checklist[TODAY]) state.checklist[TODAY] = new Array(tasks.length).fill(false);
+  const cl = document.getElementById('todayChecklist');
+  cl.innerHTML = tasks.map((t, i) => `
+    <div class="check-item ${state.checklist[TODAY][i] ? 'done' : ''}" onclick="toggleCheck(${i})">
+      <div class="check-box">${state.checklist[TODAY][i] ? '✓' : ''}</div>
+      <div class="check-label">${t}</div>
+    </div>`).join('');
+}
+
+function toggleCheck(i) {
+  if (!state.checklist[TODAY]) state.checklist[TODAY] = new Array(5).fill(false);
+  const was = state.checklist[TODAY][i];
+  state.checklist[TODAY][i] = !was;
+  if (!was) { addXP(10); state.topics++; }
+  else { state.xp = Math.max(0, state.xp - 10); state.topics = Math.max(0, state.topics - 1); }
+  save(); renderDashboard();
+}
+
+// ─── TECH TOPICS MODAL ────────────────────────────────────────
+function toggleTechModal(id) {
+  const tech = TECHS.find(t => t.id === id);
+  if (!state.topicsDone) state.topicsDone = {};
+  if (!state.topicsDone[id]) state.topicsDone[id] = new Array(tech.topics.length).fill(false);
+
+  // Build modal HTML
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay open';
+  overlay.id = 'techModal';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div class="modal-title">${tech.icon} ${tech.name}</div>
+        <button class="close-btn" onclick="document.getElementById('techModal').remove()">✕</button>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:18px;">Click a topic to mark it done or undo it.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="topicList">
+        ${tech.topics.map((topic, i) => `
+          <div class="check-item ${state.topicsDone[id][i] ? 'done' : ''}" onclick="toggleTopicItem('${id}', ${i})" id="ti-${id}-${i}">
+            <div class="check-box">${state.topicsDone[id][i] ? '✓' : ''}</div>
+            <div class="check-label">${topic}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+function toggleTopicItem(techId, idx) {
+  if (!state.topicsDone) state.topicsDone = {};
+  if (!state.topicsDone[techId]) {
+    const tech = TECHS.find(t => t.id === techId);
+    state.topicsDone[techId] = new Array(tech.topics.length).fill(false);
+  }
+  const wasDone = state.topicsDone[techId][idx];
+  state.topicsDone[techId][idx] = !wasDone;
+
+  // Sync progress count
+  state.progress[techId] = state.topicsDone[techId].filter(Boolean).length;
+  if (!wasDone) { addXP(15); state.topics++; }
+  else { state.xp = Math.max(0, state.xp - 15); state.topics = Math.max(0, state.topics - 1); }
+  save(); renderDashboard();
+
+  // Update the item in the open modal
+  const el = document.getElementById(`ti-${techId}-${idx}`);
+  if (el) {
+    el.className = `check-item ${state.topicsDone[techId][idx] ? 'done' : ''}`;
+    el.querySelector('.check-box').textContent = state.topicsDone[techId][idx] ? '✓' : '';
+  }
+  showToast(state.topicsDone[techId][idx]
+    ? `✅ Topic marked complete! +15 XP`
+    : `↩️ Topic unmarked`);
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, { position:'fixed', bottom:'24px', right:'24px', background:'var(--surface)', border:'1px solid var(--border)', padding:'12px 20px', borderRadius:'10px', fontSize:'0.82rem', zIndex:'999', animation:'fadeIn 0.3s ease', maxWidth:'300px', lineHeight:'1.5' });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ─── RENDER SCHEDULE ──────────────────────────────────────────
+function renderSchedule() {
+  const todayIdx = new Date().getDay();
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = SCHEDULE.map((d, i) => {
+    const dayIdx = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(d.day);
+    const adjustedDay = (dayIdx + 1) % 7; // Mon=1
+    const isToday = adjustedDay === todayIdx;
+    return `<div class="day-col">
+      <div class="day-header ${isToday ? 'today' : ''}">${d.day}${isToday ? ' ← today' : ''}</div>
+      <div class="day-slots">${d.slots.map(s => `
+        <div class="slot ${s.type}">
+          <div class="slot-time">${s.time}</div>
+          <div class="slot-title">${s.title}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('curriculumPhases').innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">` +
+    PHASES.map(p => `<div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid ${p.color};border-radius:0 10px 10px 0;padding:20px 24px;display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="min-width:120px;"><div style="font-family:var(--font-head);font-size:0.7rem;color:${p.color};text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Phase ${p.num} · Weeks ${p.weeks}</div><div style="font-family:var(--font-head);font-size:1.05rem;font-weight:800;">${p.title}</div></div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;flex:1;">${p.items.map(item=>`<li style="font-size:0.8rem;color:var(--muted);display:flex;gap:8px;align-items:center;"><span style="color:${p.color}">▸</span>${item}</li>`).join('')}</ul>
+    </div>`).join('') + '</div>';
+}
+
+// ─── RENDER EXAMS ─────────────────────────────────────────────
+function renderExams() {
+  document.getElementById('examList').innerHTML = EXAMS.map(e => {
+    const score = state.examsScore[e.id];
+    const diffColor = e.difficulty === 'Hard' ? 'var(--accent2)' : 'var(--accent4)';
+    return `<div class="exam-card">
+      <div class="exam-info">
+        <div class="exam-title">${e.title}</div>
+        <div class="exam-meta">
+          <span>⏱ ${e.time}</span>
+          <span>📋 ${e.questions} questions</span>
+          <span style="color:${diffColor}">◆ ${e.difficulty}</span>
+          ${score !== undefined ? `<span style="color:var(--accent3)">✓ Last: ${score}%</span>` : ''}
+        </div>
+        <div class="exam-topics">${e.topics.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz('${e.id}')">${score !== undefined ? 'Retake' : 'Start'}</button>
+    </div>`;
+  }).join('');
+}
+
+// ─── QUIZ LOGIC ───────────────────────────────────────────────
+let currentExam = null, currentQ = 0, answered = [], scores = [];
+
+function startQuiz(id) {
+  currentExam = EXAMS.find(e => e.id === id);
+  currentQ = 0; answered = []; scores = [];
+  document.getElementById('quizTitle').textContent = currentExam.title;
+  document.getElementById('quizModal').classList.add('open');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qs = currentExam.qs;
+  const q = qs[currentQ];
+
+  // Dots
+  document.getElementById('quizDots').innerHTML = qs.map((_, i) =>
+    `<div class="q-dot ${i < currentQ ? 'done' : i === currentQ ? 'current' : ''}"></div>`
+  ).join('');
+
+  const isLast = currentQ === qs.length - 1;
+  document.getElementById('quizBody').innerHTML = `
+    <div class="question-num">Question ${currentQ + 1} of ${qs.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options" id="opts">
+      ${q.opts.map((o, i) => `<div class="option" id="opt${i}" onclick="selectOpt(${i})">${String.fromCharCode(65+i)}. ${o}</div>`).join('')}
+    </div>
+    <div class="explanation" id="exp">${q.exp}</div>
+    <button class="btn btn-primary" id="nextBtn" style="display:none;width:100%;" onclick="${isLast ? 'finishQuiz()' : 'nextQuestion()'}">
+      ${isLast ? 'See Results' : 'Next Question →'}
+    </button>`;
+}
+
+function selectOpt(i) {
+  if (answered[currentQ] !== undefined) return;
+  answered[currentQ] = i;
+  const q = currentExam.qs[currentQ];
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    if (idx === q.ans) el.classList.add('correct');
+    else if (idx === i && i !== q.ans) el.classList.add('wrong');
+  });
+  document.getElementById('exp').classList.add('show');
+  document.getElementById('nextBtn').style.display = 'block';
+  if (i === q.ans) scores.push(1);
+  else scores.push(0);
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+function finishQuiz() {
+  const pct = Math.round(scores.reduce((a,b)=>a+b,0)/currentExam.qs.length*100);
+  state.examsScore[currentExam.id] = pct;
+  addXP(pct >= 80 ? 50 : pct >= 60 ? 30 : 15);
+  save();
+  const color = pct >= 80 ? 'var(--accent3)' : pct >= 60 ? 'var(--accent4)' : 'var(--accent2)';
+  const msg = pct >= 80 ? '🎉 Excellent! You\'re ready.' : pct >= 60 ? '👍 Good work, review weak areas.' : '📚 Keep studying and retry.';
+  document.getElementById('quizBody').innerHTML = `
+    <div class="score-display">
+      <div class="score-num" style="color:${color}">${pct}%</div>
+      <div class="score-sub">${scores.filter(s=>s).length} / ${currentExam.qs.length} correct</div>
+      <p style="margin-top:16px;color:var(--muted);font-size:0.85rem;">${msg}</p>
+      <p style="margin-top:8px;color:var(--accent);font-size:0.8rem;">+${pct>=80?50:pct>=60?30:15} XP earned</p>
+      <button class="btn btn-primary" style="margin-top:24px;" onclick="closeQuiz()">Done</button>
+    </div>`;
+  renderExams(); renderDashboard();
+}
+
+function closeQuiz() {
+  document.getElementById('quizModal').classList.remove('open');
+}
+
+// ─── RENDER PROBLEMS ──────────────────────────────────────────
+function renderProblems() {
+  document.getElementById('problemsGrid').innerHTML = PROBLEMS.map(p => {
+    const dc = {easy:'diff-easy',med:'diff-med',hard:'diff-hard'}[p.diff];
+    const dl = {easy:'Easy',med:'Medium',hard:'Hard'}[p.diff];
+    return `<div class="problem-card">
+      <div class="problem-header">
+        <div class="problem-title">${p.title}</div>
+        <span class="difficulty ${dc}">${dl}</span>
+      </div>
+      <div class="problem-desc">${p.desc}</div>
+      <div class="problem-tech">${p.tech.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER INTERVIEW ─────────────────────────────────────────
+function renderInterview() {
+  document.getElementById('interviewContent').innerHTML = IQA.map(sec => `
+    <div class="interview-section">
+      <div class="section-title" style="color:${sec.color}">${sec.section}</div>
+      <div class="qa-list">
+        ${sec.items.map((item, i) => `
+          <div class="qa-item">
+            <div class="qa-question" onclick="toggleQA(this)">
+              <span>${item.q}</span>
+              <span class="qa-arrow">▾</span>
+            </div>
+            <div class="qa-answer">${item.a}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  document.getElementById('strategyGrid').innerHTML = STRATEGIES.map(s => `
+    <div class="strategy-card">
+      <div class="s-icon">${s.icon}</div>
+      <div class="s-title">${s.title}</div>
+      <div class="s-text">${s.text}</div>
+    </div>`).join('');
+}
+
+function toggleQA(el) {
+  const ans = el.nextElementSibling;
+  const arrow = el.querySelector('.qa-arrow');
+  ans.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+renderDashboard();
+renderSchedule();
+renderExams();
+renderProblems();
+renderInterview();
+</script>
+</body>
+</html>
